@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://rxqxkwqyozwiilqgkclo.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#111111">
+<title>Mastercommerce Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' font-size='38' font-weight='800' text-anchor='middle' fill='%23fff' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<main id="loginView" class="login">
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <div class="logo">M</div>
+    <h1>Mastercommerce Manager</h1>
+    <p class="muted">Owner access only.</p>
+    <label for="passInput">Owner passphrase</label>
+    <input id="passInput" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+    <button id="loginBtn" class="btn primary" type="submit">Unlock</button>
+    <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
+  </form>
+</main>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="logo sm">M</span><strong>Manager</strong></div>
+    <div class="top-right">
+      <span id="lockTimer" class="muted small"></span>
+      <button id="lockBtn" class="btn" type="button">Lock</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="usage" role="tab" type="button">Usage</button>
+    <button class="tab" data-tab="ai" role="tab" type="button">AI settings</button>
+    <button class="tab" data-tab="papers" role="tab" type="button">Question papers</button>
+  </nav>
+
+  <!-- USAGE -->
+  <section id="tab-usage" class="panel">
+    <div class="row between">
+      <h2>Usage</h2>
+      <div class="seg" id="rangeSeg" role="group" aria-label="Period">
+        <button data-days="7" type="button">7 days</button>
+        <button data-days="30" type="button" class="on">30 days</button>
+        <button data-days="90" type="button">90 days</button>
+      </div>
+    </div>
+    <div id="usageBody" class="card">Loading…</div>
+  </section>
+
+  <!-- AI -->
+  <section id="tab-ai" class="panel" hidden>
+    <h2>AI settings</h2>
+    <p class="muted">Saved here, used by Mastercommerce straight away. Every learner uses these settings.</p>
+    <div id="aiNow" class="card now"></div>
+    <form id="aiForm" class="card" autocomplete="off">
+      <label for="aiProvider">AI provider</label>
+      <select id="aiProvider"></select>
+
+      <label for="aiKey" id="aiKeyLabel">API key</label>
+      <input id="aiKey" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Paste the API key">
+      <small id="aiKeyHint" class="muted"></small>
+
+      <div id="aiBaseRow" hidden>
+        <label for="aiBase">API address (must start with https://)</label>
+        <input id="aiBase" type="url" placeholder="https://api.example.com/v1" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <label for="aiModel">Model</label>
+      <select id="aiModel"></select>
+      <input id="aiModelCustom" type="text" autocapitalize="off" spellcheck="false" placeholder="Or type a model name">
+
+      <div class="grid2">
+        <div><label for="aiLang">Response language</label><select id="aiLang"></select></div>
+        <div><label for="aiMode">Teaching mode</label><select id="aiMode"></select></div>
+      </div>
+
+      <div class="row gap">
+        <button id="aiSave" class="btn primary grow" type="submit">Save for everyone</button>
+        <button id="aiClear" class="btn danger" type="button">Remove saved key</button>
+      </div>
+      <p id="aiStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- PAPERS -->
+  <section id="tab-papers" class="panel" hidden>
+    <h2>Question papers</h2>
+
+    <form id="upForm" class="card" autocomplete="off">
+      <h3>Upload</h3>
+      <div class="grid2">
+        <div><label for="upSubject">Subject</label><select id="upSubject"></select></div>
+        <div><label for="upGrade">Grade</label><select id="upGrade"></select></div>
+        <div><label for="upType">Type</label><select id="upType"></select></div>
+        <div><label for="upYear">Year</label><input id="upYear" type="text" inputmode="numeric" maxlength="4" placeholder="e.g. 2025"></div>
+      </div>
+      <label for="upTitle">Title <span class="muted">(optional, uses the file name if empty)</span></label>
+      <input id="upTitle" type="text" maxlength="120">
+      <label for="upFiles">Files <span class="muted">(PDF, image or text, up to 25 MB each)</span></label>
+      <input id="upFiles" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp,.txt,application/pdf,image/*,text/plain">
+      <button id="upBtn" class="btn primary" type="submit">Upload</button>
+      <div id="upProgress" class="progress" hidden><i></i></div>
+      <p id="upStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="card">
+      <div class="row between gap wrap">
+        <h3>Uploaded papers <span id="paperCount" class="muted"></span></h3>
+        <div class="row gap">
+          <input id="paperSearch" type="search" placeholder="Search" aria-label="Search papers">
+          <select id="paperSubject" aria-label="Filter by subject"></select>
+        </div>
+      </div>
+      <div id="paperList" class="list">Loading…</div>
+    </div>
+  </section>
+
+  <p class="foot muted small">Mastercommerce Manager · changes apply to the live app.</p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
